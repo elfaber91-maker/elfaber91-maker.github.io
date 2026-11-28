@@ -6,6 +6,8 @@ const CFG = self.FIREBASE_CONFIG || {};
 const DEMO = !CFG.apiKey || CFG.apiKey === "PEGAR_AQUI";
 const TIPOS = { examen:{n:"Examen",c:"--t-examen"}, tarea:{n:"Tarea",c:"--t-tarea"}, proyecto:{n:"Proyecto",c:"--t-proyecto"}, expo:{n:"Exposición",c:"--t-expo"}, otro:{n:"Otro",c:"--t-otro"} };
 const TODOS = "*";
+// Cursos de la institución. Para cambiarlos, edite esta lista.
+const CURSOS = ["Preescolar A", "Preescolar B", ...Array.from({ length: 11 }, (_, i) => [`${i + 1}A`, `${i + 1}B`]).flat()];
 
 // ---------- Utilidades ----------
 const today = new Date(); today.setHours(0,0,0,0);
@@ -141,6 +143,7 @@ const standalone = () => matchMedia("(display-mode: standalone)").matches || nav
 
 const visible = () => eventos.filter(e => (!view.materia || e.materia === view.materia) && (!view.curso || e.curso === view.curso))
   .sort((a,b) => (a.fecha + (a.hora || "99")).localeCompare(b.fecha + (b.hora || "99")));
+const cursosConExtras = () => [...CURSOS, ...uniq("curso").filter(c => !CURSOS.includes(c))];
 const uniq = k => [...new Set(eventos.map(e => e[k]).filter(Boolean))].sort((a,b) => a.localeCompare(b, "es"));
 
 // ---------- Render ----------
@@ -165,7 +168,7 @@ function render() {
   document.getElementById("app").innerHTML = h;
 }
 function selectHTML(k, all) {
-  const o = uniq(k); if (!o.length) return "";
+  const o = k === "curso" ? cursosConExtras() : uniq(k); if (!o.length) return "";
   return `<select class="flt" id="flt-${k}" data-flt="${k}" aria-label="${all}"><option value="">${all}</option>${o.map(x => `<option ${view[k] === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
 }
 function calHTML(ev) {
@@ -200,7 +203,7 @@ function editorHTML() {
     <div class="fld"><label for="f-fecha">Fecha</label><input id="f-fecha" name="fecha" type="date" required value="${esc(v.fecha)}"></div>
     <div class="fld"><label for="f-hora">Hora (opcional)</label><input id="f-hora" name="hora" type="time" value="${esc(v.hora)}"></div>
     <div class="fld"><label for="f-materia">Materia</label><input id="f-materia" name="materia" list="dl-materia" value="${esc(v.materia)}"><datalist id="dl-materia">${uniq("materia").map(o => `<option value="${esc(o)}">`).join("")}</datalist></div>
-    <div class="fld"><label for="f-curso">Curso / grupo</label><input id="f-curso" name="curso" list="dl-curso" value="${esc(v.curso)}"><datalist id="dl-curso">${uniq("curso").map(o => `<option value="${esc(o)}">`).join("")}</datalist></div>
+    <div class="fld"><label for="f-curso">Curso / grupo</label><select id="f-curso" name="curso" required><option value="" ${v.curso ? "" : "selected"} disabled>Elija el curso</option>${cursosConExtras().map(o => `<option ${v.curso === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>
     <div class="fld full"><label for="f-detalle">Indicaciones</label><textarea id="f-detalle" name="detalle" placeholder="Temas, materiales, criterios de evaluación…">${esc(v.detalle)}</textarea></div>
     <div class="row full"><button class="btn primary" type="submit">${e ? "Guardar y avisar" : "Publicar y avisar"}</button>${e ? `<button class="btn" type="button" data-act="cancel-edit">Cancelar</button>` : ""}<span class="meta" style="color:var(--muted);font-size:.82rem">Alumnos y padres suscritos a ese curso recibirán un aviso en los próximos minutos.</span></div>
   </form>
@@ -247,7 +250,7 @@ function openAvisos() {
   if (isIOS && !standalone()) { toast("Primero añada la app a la pantalla de inicio y ábrala desde allí."); return; }
   if (!("Notification" in window)) { toast("Este navegador no permite avisos. Pruebe con Chrome o instale la app."); return; }
   const pref = lsGet("cal-avisos", { cursos:[TODOS], rol:"padre" });
-  const cursos = uniq("curso");
+  const cursos = cursosConExtras();
   document.getElementById("avisos-cursos").innerHTML = [[TODOS, "Todos"], ...cursos.map(c => [c, c])]
     .map(([v,l]) => `<label><input type="checkbox" name="cursos" value="${esc(v)}" ${pref.cursos.includes(v) ? "checked" : ""}> ${esc(l)}</label>`).join("");
   document.querySelectorAll('#avisos-form [name="rol"]').forEach(r => r.checked = r.value === pref.rol);

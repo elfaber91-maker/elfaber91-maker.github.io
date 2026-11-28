@@ -13,4 +13,4 @@ self.FIREBASE_CONFIG = {
 // Consola de Firebase > Configuración del proyecto > Cloud Messaging > Certificados push web > Par de claves.
 self.FIREBASE_VAPID_KEY = "BO8DGIAe5V4bs2ET16ha8pZ6Sw9OL5_7of4y614mXw2CLW0p4ydu4-jPMtXSZl6l5bDn1odhlCsyRh02T7BZAHw";
 // Versión de la app: súbala (v2, v3…) cada vez que cambie archivos, para que los teléfonos se actualicen.
-self.APP_VERSION = "v1";
+self.APP_VERSION = "v2";
