@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calendario Escolar</title>
+<meta name="description" content="Exámenes, tareas y proyectos de la clase, con avisos en el celular.">
+<meta name="theme-color" content="#1d6b58">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calendario">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#15211e; --muted:#5a6a66; --line:#d9e2df;
+  --accent:#1d6b58; --accent-ink:#ffffff; --accent-soft:#dcefe8; --warn-soft:#fdf0dc; --warn:#9a5b06;
+  --t-examen:#c2410c; --t-tarea:#2563eb; --t-proyecto:#7c3aed; --t-expo:#0f766e; --t-otro:#64748b;
+  --danger:#b42318;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f1514; --surface:#18201e; --ink:#e4ece9; --muted:#97a8a3; --line:#2a3633;
+  --accent:#5cc4a6; --accent-ink:#0f1514; --accent-soft:#1d3530; --warn-soft:#3a2a12; --warn:#f0b257;
+  --t-examen:#fb923c; --t-tarea:#60a5fa; --t-proyecto:#a78bfa; --t-expo:#2dd4bf; --t-otro:#94a3b8;
+  --danger:#f97066; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 20px}
+header.top h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.05;margin:0;text-wrap:balance}
+header.top .sub{color:var(--muted);margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mode{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;border-radius:999px;padding:4px 12px;background:var(--accent-soft);color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.92;color:var(--accent-ink)}
+.btn.small{padding:5px 10px;font-size:.8rem;border-radius:6px}
+.btn.danger{color:var(--danger)}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.banner{border-radius:10px;padding:10px 14px;background:var(--warn-soft);color:var(--ink);font-size:.9rem;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.banner b{color:var(--warn)}
+.next{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ncard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;border-top:4px solid var(--tc);text-align:left;cursor:pointer}
+.ncard .when{font-family:var(--f-display);font-weight:800;font-size:1.25rem;color:var(--tc)}
+.ncard .ttl{font-weight:700}
+.ncard .m{font-size:.82rem;color:var(--muted)}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.sec-h h2{font-family:var(--f-display);font-weight:600;font-size:1.15rem;margin:0}
+select.flt{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px 10px;font-size:.88rem}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:880px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-h h3{font-family:var(--f-display);font-weight:800;font-size:1.3rem;margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;padding:4px 0;font-weight:700}
+.day{min-height:84px;border:1px solid var(--line);border-radius:8px;padding:5px;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left;min-width:0}
+.day.out{opacity:.4}
+.day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.day[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.day .n{font-size:.8rem;font-weight:700}
+.pill{display:block;font-size:.7rem;line-height:1.25;padding:2px 5px;border-radius:4px;background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--tc);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--tc)}
+@media (max-width:560px){.day{min-height:52px}.day .pill{display:none}.dots{display:flex}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;background:var(--tc)}
+.agenda h3{font-family:var(--f-display);font-weight:600;font-size:1.1rem;margin:0 0 10px}
+.ev{border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.tag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tc)}
+.ev .ttl{font-weight:700;font-size:1rem}
+.ev .meta{font-size:.82rem;color:var(--muted)}
+.ev .det{font-size:.9rem;white-space:pre-wrap}
+.empty{color:var(--muted);font-size:.9rem;padding:8px 0}
+form.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 12px}
+form.ed .full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:.82rem;font-weight:700}
+.fld input,.fld select,.fld textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;width:100%}
+.fld textarea{min-height:70px;resize:vertical}
+.check{display:flex;flex-wrap:wrap;gap:8px}
+.check label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(460px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(8,12,11,.5)}
+dialog h2{font-family:var(--f-display);margin:0 0 6px;font-size:1.3rem}
+dialog p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
+</style>
+<script src="firebase-config.js"></script>
+</head>
+<body>
+<div id="app"></div>
+
+<dialog id="dlg-login">
+  <form method="dialog" id="login-form" data-modo="entrar">
+    <div class="row" style="margin-bottom:12px"><button class="btn small" type="button" data-act="modo-entrar" aria-pressed="true">Entrar</button><button class="btn small" type="button" data-act="modo-registro" aria-pressed="false">Registrarme</button></div>
+    <h2 id="login-title">Entrar como docente</h2>
+    <p id="login-note">Entre con el correo y la contraseña con que se registró.</p>
+    <div class="fld solo-registro" style="margin-bottom:10px" hidden><label for="l-nombre">Nombre</label><input id="l-nombre" name="nombre" autocomplete="name" maxlength="80"></div>
+    <div class="fld" style="margin-bottom:10px"><label for="l-email">Correo</label><input id="l-email" name="email" type="email" autocomplete="username" required></div>
+    <div class="fld" style="margin-bottom:10px"><label for="l-pass">Contraseña</label><input id="l-pass" name="pass" type="password" autocomplete="current-password" minlength="6" required></div>
+    <div class="fld solo-registro" style="margin-bottom:10px" hidden><label for="l-codigo">Código de docentes</label><input id="l-codigo" name="codigo" autocomplete="off" maxlength="60"></div>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><button class="btn small" type="button" id="olvide" data-act="olvide" style="border:0;background:none;padding-left:0">Olvidé mi contraseña</button>
+      <span class="row"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit" id="login-submit">Entrar</button></span></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-avisos">
+  <form method="dialog" id="avisos-form">
+    <h2>Recibir avisos</h2>
+    <p>Elija de qué cursos quiere recibir avisos. Le llegará uno cuando el docente publique o cambie una actividad, y otro la tarde anterior.</p>
+    <div class="fld" style="margin-bottom:10px"><label>Soy</label>
+      <div class="check"><label><input type="radio" name="rol" value="padre" checked> Madre / padre</label><label><input type="radio" name="rol" value="alumno"> Alumno/a</label><label><input type="radio" name="rol" value="docente"> Docente</label></div></div>
+    <div class="fld" style="margin-bottom:14px"><label>Cursos</label><div class="check" id="avisos-cursos"></div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit" value="ok">Activar avisos</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

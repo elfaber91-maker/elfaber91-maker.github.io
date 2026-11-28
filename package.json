@@ -1,0 +1,7 @@
+{
+  "name": "calendario-escolar",
+  "private": true,
+  "description": "Calendario Escolar: app instalable con avisos push gratuitos",
+  "scripts": { "avisos": "node scripts/avisos.js" },
+  "dependencies": { "firebase-admin": "^12.1.0" }
+}

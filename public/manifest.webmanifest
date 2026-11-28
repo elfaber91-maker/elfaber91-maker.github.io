@@ -1,0 +1,44 @@
+{
+  "name": "Calendario Escolar",
+  "short_name": "Calendario",
+  "description": "Exámenes, tareas y proyectos de la clase, con avisos en el celular.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6f5",
+  "theme_color": "#1d6b58",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "screenshots": [
+    {
+      "src": "icons/captura-movil.png",
+      "sizes": "800x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Calendario de la clase"
+    }
+  ]
+}

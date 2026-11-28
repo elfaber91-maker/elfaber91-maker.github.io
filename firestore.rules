@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function esDocente() {
+      return request.auth != null && exists(/databases/$(database)/documents/docentes/$(request.auth.uid));
+    }
+    function esAdmin() {
+      return esDocente() && get(/databases/$(database)/documents/docentes/$(request.auth.uid)).data.admin == true;
+    }
+    function codigoValido(c) { return c is string && c.size() >= 6 && c.size() <= 60; }
+
+    // Cualquiera con el enlace ve el calendario; solo los docentes registrados lo cambian.
+    match /eventos/{id} {
+      allow read: if true;
+      allow write: if esDocente();
+    }
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if esDocente();
+    }
+
+    // Código secreto para que los docentes se registren solos.
+    // Lo crea el primer docente que se registra (queda como administrador). Solo el administrador lo ve y lo cambia.
+    match /privado/codigo {
+      allow read: if esAdmin();
+      allow create: if request.auth != null
+        && !exists(/databases/$(database)/documents/privado/codigo)
+        && request.resource.data.keys().hasOnly(['codigo'])
+        && codigoValido(request.resource.data.codigo);
+      allow update: if esAdmin()
+        && request.resource.data.keys().hasOnly(['codigo'])
+        && codigoValido(request.resource.data.codigo);
+    }
+
+    // Registro propio de docentes.
+    match /docentes/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || esAdmin());
+      allow delete: if esAdmin() && request.auth.uid != uid;
+      allow update: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'codigo', 'admin'])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 80
+        && (
+          // Docente normal: debe conocer el código actual.
+          (request.resource.data.admin == false
+            && exists(/databases/$(database)/documents/privado/codigo)
+            && request.resource.data.codigo == get(/databases/$(database)/documents/privado/codigo).data.codigo)
+          ||
+          // Primer docente: crea el código en la misma operación y queda como administrador.
+          (request.resource.data.admin == true
+            && !exists(/databases/$(database)/documents/privado/codigo)
+            && getAfter(/databases/$(database)/documents/privado/codigo).data.codigo == request.resource.data.codigo)
+        );
+    }
+
+    // Cada teléfono guarda sus preferencias de aviso. Nadie puede leer la lista desde la app.
+    match /suscriptores/{token} {
+      allow create, update: if request.resource.data.keys().hasOnly(['cursos', 'rol', 'actualizado'])
+        && request.resource.data.cursos is list
+        && request.resource.data.cursos.size() > 0
+        && request.resource.data.cursos.size() <= 20
+        && request.resource.data.rol in ['padre', 'alumno', 'docente'];
+      allow delete: if true;
+      allow read: if false;
+    }
+  }
+}
